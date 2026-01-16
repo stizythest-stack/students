@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BetX Demo</title>
+
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#0f172a;color:white}
+.hidden{display:none}
+
+header{
+  background:#020617;
+  padding:15px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+button{
+  padding:8px 15px;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+  background:#22c55e;
+  font-weight:bold;
+}
+button:hover{background:#16a34a}
+
+input{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border-radius:5px;
+  border:none;
+}
+
+main{padding:20px}
+
+.match, .card{
+  background:#1e293b;
+  padding:15px;
+  border-radius:10px;
+  margin-bottom:15px;
+}
+
+#loginBox{
+  max-width:350px;
+  margin:100px auto;
+  background:#1e293b;
+  padding:20px;
+  border-radius:10px;
+}
+
+footer{
+  text-align:center;
+  padding:15px;
+  background:#020617;
+  margin-top:30px;
+  font-size:14px;
+  color:#cbd5f5;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox">
+  <h2>Login</h2>
+  <input id="username" placeholder="Username">
+  <input id="password" type="password" placeholder="Password">
+  <button style="width:100%;margin-top:10px" onclick="login()">Login</button>
+  <p id="error" style="color:red"></p>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+
+<header>
+  <h1>BetX ⚽</h1>
+  <div>
+    Balance: $<span id="balance">100</span>
+    <button onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<main>
+
+<h2>Today's Matches</h2>
+
+<div class="match">
+  <p>Arsenal vs Chelsea</p>
+  <button onclick="selectBet('Arsenal vs Chelsea','Arsenal',1.8)">Arsenal (1.8)</button>
+  <button onclick="selectBet('Arsenal vs Chelsea','Chelsea',2.2)">Chelsea (2.2)</button>
+</div>
+
+<div class="match">
+  <p>Real Madrid vs Barcelona</p>
+  <button onclick="selectBet('Real Madrid vs Barcelona','Madrid',1.9)">Madrid (1.9)</button>
+  <button onclick="selectBet('Real Madrid vs Barcelona','Barca',2.0)">Barca (2.0)</button>
+</div>
+
+<div class="match">
+  <p>Man City vs Liverpool</p>
+  <button onclick="selectBet('Man City vs Liverpool','Man City',1.7)">Man City (1.7)</button>
+  <button onclick="selectBet('Man City vs Liverpool','Liverpool',2.4)">Liverpool (2.4)</button>
+</div>
+
+<h2>Bet Slip</h2>
+<div id="betSlip" class="card">No bet selected</div>
+
+<input type="number" id="stake" placeholder="Enter stake amount">
+<button style="width:100%;margin-top:10px" onclick="placeBet()">Place Bet</button>
+
+<h2>Bet History</h2>
+<div id="history" class="card">No bets yet</div>
+
+</main>
+
+<footer>
+Demo betting website — No real money involved
+</footer>
+
+</div>
+
+<script>
+/* LOGIN DATA */
+const demoUser = {username:"user", password:"1234"};
+
+let balance = 100;
+let selectedBet = null;
+let history = [];
+
+/* LOGIN */
+function login(){
+  if(username.value===demoUser.username && password.value===demoUser.password){
+    loginBox.classList.add("hidden");
+    app.classList.remove("hidden");
+  }else{
+    error.textContent="Wrong username or password";
+  }
+}
+
+function logout(){
+  location.reload();
+}
+
+/* SELECT BET */
+function selectBet(match, team, odds){
+  selectedBet = {match, team, odds};
+  betSlip.innerHTML =
+    `<b>Match:</b> ${match}<br>
+     <b>Bet:</b> ${team}<br>
+     <b>Odds:</b> ${odds}`;
+}
+
+/* PLACE BET */
+function placeBet(){
+  let stake = Number(stakeInput.value || stake.value);
+
+  if(!selectedBet){
+    alert("Select a bet first!");
+    return;
+  }
+  if(stake<=0 || stake>balance){
+    alert("Invalid stake!");
+    return;
+  }
+
+  let possibleWin = (stake * selectedBet.odds).toFixed(2);
+  balance -= stake;
+  document.getElementById("balance").textContent = balance;
+
+  history.push(
+    `✔ ${selectedBet.match} | ${selectedBet.team} | Stake: $${stake} | Win: $${possibleWin}`
+  );
+
+  renderHistory();
+
+  selectedBet = null;
+  betSlip.innerHTML="No bet selected";
+  stake.value="";
+}
+
+/* HISTORY */
+function renderHistory(){
+  historyDiv = document.getElementById("history");
+  historyDiv.innerHTML="";
+  history.forEach(h=>{
+    historyDiv.innerHTML += `<p>${h}</p>`;
+  });
+}
+</script>
+
+</body>
+</html>
